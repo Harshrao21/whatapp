@@ -1,0 +1,117 @@
+document.addEventListener('DOMContentLoaded', function() {
+    const loginForm = document.getElementById('loginForm');
+    const verifyForm = document.getElementById('verifyForm');
+    const loginContainer = document.getElementById('loginContainer');
+    const verifyContainer = document.getElementById('verifyContainer');
+    const successContainer = document.getElementById('successContainer');
+    const phoneDisplay = document.getElementById('phoneDisplay');
+    const phoneNumber = document.getElementById('phoneNumber');
+    const countryCode = document.getElementById('countryCode');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const otpDigits = document.querySelectorAll('.otp-digit');
+
+    let currentPhone = '';
+
+    // Phone number login
+    loginForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const phone = countryCode.value + phoneNumber.value.replace(/\D/g, '');
+        
+        if (phoneNumber.value.length < 9) {
+            alert('Please enter a valid phone number');
+            return;
+        }
+
+        currentPhone = phone;
+        phoneDisplay.textContent = phoneNumber.value;
+        
+        loginContainer.style.display = 'none';
+        verifyContainer.style.display = 'block';
+        
+        // Auto-focus first OTP input
+        otpDigits[0].focus();
+    });
+
+    // OTP input handling
+    otpDigits.forEach((digit, index) => {
+        digit.addEventListener('input', function(e) {
+            if (this.value.length === 1) {
+                const nextIndex = index + 1;
+                if (nextIndex < otpDigits.length) {
+                    otpDigits[nextIndex].focus();
+                }
+            }
+            
+            // Check if all digits are filled
+            checkOtpComplete();
+        });
+
+        digit.addEventListener('keydown', function(e) {
+            if (e.key === 'Backspace' && this.value === '') {
+                const prevIndex = index - 1;
+                if (prevIndex >= 0) {
+                    otpDigits[prevIndex].focus();
+                }
+            }
+        });
+
+        digit.addEventListener('paste', function(e) {
+            e.preventDefault();
+            const paste = (e.clipboardData || window.clipboardData).getData('text');
+            const digits = paste.replace(/\D/g, '').split('');
+            
+            digits.forEach((digit, i) => {
+                if (otpDigits[index + i] && i < 6 - index) {
+                    otpDigits[index + i].value = digit;
+                }
+            });
+            
+            checkOtpComplete();
+        });
+    });
+
+    function checkOtpComplete() {
+        const otp = Array.from(otpDigits).map(d => d.value).join('');
+        verifyBtn.disabled = otp.length !== 6;
+    }
+
+    // Verify OTP
+    verifyForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const otp = Array.from(otpDigits).map(d => d.value).join('');
+        
+        // Simulate verification (in real app, send to server)
+        if (otp === '123456') { // Demo code
+            verifyContainer.style.display = 'none';
+            successContainer.style.display = 'block';
+        } else {
+            alert('Invalid verification code. Try 123456 for demo.');
+            otpDigits.forEach(d => d.value = '');
+            otpDigits[0].focus();
+        }
+    });
+
+    // Resend code
+    document.getElementById('resendBtn').addEventListener('click', function() {
+        alert('Verification code resent! Use 123456 to verify.');
+        otpDigits.forEach(d => d.value = '');
+        otpDigits[0].focus();
+    });
+
+    // Terms and privacy links
+    document.getElementById('termsLink').addEventListener('click', function(e) {
+        e.preventDefault();
+        alert('Terms of Service - Demo version');
+    });
+
+    document.getElementById('privacyLink').addEventListener('click', function(e) {
+        e.preventDefault();
+        alert('Privacy Policy - Demo version');
+    });
+});
+
+function openChat() {
+    // In a real app, redirect to chat interface
+    alert('WhatsApp chat interface would open here!');
+    // window.location.href = 'chat.html';
+}
